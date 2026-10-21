@@ -48,5 +48,7 @@ const nextRung = key => stepRung(key, lvlOf(key), 1);
 const prevRung = key => stepRung(key, lvlOf(key), -1);
 const setLevel = (key, idx) => saveLevel(key, clamp(idx, 0, maxLvl(key)));
 const curName  = key => exDef(key).levels[lvlOf(key)];
+/* Rep/second range for a rung: the slot's, unless RUNG_RANGE overrides it. */
+const rangeOf  = (ex, lv = lvlOf(ex.key)) => { const r = RUNG_RANGE[ex.levels[lv]]; return r ? { lo: r[0], hi: r[1] } : { lo: ex.lo, hi: ex.hi }; };
 const EQUIP_NAME = id => (EQUIPMENT.find(e => e.id === id) || { name: id }).name;
 const needLabel = need => need.split("|").map(EQUIP_NAME).join(" or ");

@@ -97,6 +97,13 @@ check(T(`lastEntry("pushup").sets[0].r`) === "15", "deload sessions don't become
 T("settings.deload.active.end = Date.now() - 1; settleDeload()");
 check(!T("deloadActive()") && T("deloadDue()") === false && T("readyToLevel().length") === 1, "expired deload closes itself; counter restarts; level-up readiness returns");
 
+// 6b. Negative rungs use their own (lower) rep range.
+const negName = T(`curName("pullup")`);
+check(T(`rangeOf(exDef("pullup"), 0).hi`) === 6 && T(`rangeOf(exDef("pullup"), 2).hi`) === 12, "pull-up negatives 3–6, full pull-ups keep 5–12");
+check(T("Object.keys(RUNG_RANGE)").every(n => names.has(n)), "every RUNG_RANGE name is a real rung");
+T(`settings.deload = undefined; levels = { pullup: 0 }; history = [{ workout: "A", started: 1, ended: 2, entries: [{ key: "pullup", level: 0, type: "reps", sets: [{ r: "6", done: true }, { r: "6", done: true }, { r: "6", done: true }] }] }];`);
+check(T(`suggest(exDef("pullup")).ready`) === true && T(`nextRung("pullup")`) === 2, "3×6 negatives → level up (skips band rung) — was " + negName);
+
 // 7. Bodyweight log.
 run("js/core/weights.js");
 const D1 = 864e5, now0 = Date.now();

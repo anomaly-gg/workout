@@ -76,6 +76,14 @@ const SLOTS = {
   ],
 };
 
+/* Rungs whose rep range overrides their slot's: slow negatives are capped low because by rep ~6
+   people drop instead of lowering, and those reps do little. rung name → [lo, hi] */
+const RUNG_RANGE = {
+  "Pull-up Negatives (5s down)": [3, 6], "Ring Pull-up Negatives (5s down)": [3, 6],
+  "Chin-up Negatives (5s down)": [3, 6], "Ring Chin-up Negatives (5s down)": [3, 6],
+  "Dip Negatives (5s down)": [3, 6], "Ring Dip Negatives (5s down)": [3, 6],
+};
+
 /* Honest gaps, shown in the equipment screen when a slot had to fall back. key → note */
 const GAP_NOTES = {
   door_row: "No bar, rings or bands: vertical pulling is limited to doorframe rows. A doorway pull-up bar is the single biggest upgrade for this plan.",

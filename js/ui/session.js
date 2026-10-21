@@ -45,7 +45,7 @@ function renderSession(keepScroll = false) {
   const timed = ex.type === "timed", unit = timed ? "sec" : "reps";
   const total = session.entries.length, isLast = session.idx === total - 1;
   const firstOpen = en.sets.findIndex(s => !s.done);
-  const target = timed ? `${ex.lo}–${ex.hi}s` : `${ex.lo}–${ex.hi} reps`;
+  const { lo, hi } = rangeOf(ex, lv), target = timed ? `${lo}–${hi}s` : `${lo}–${hi} reps`;
   const lastSets = last && last.level === lv ? doneSets(last) : [];
   const allDone = session.entries.every(entryDone);
 
