@@ -12,7 +12,7 @@ const EQUIPMENT = [
   { id: "rings", name: "Rings / suspension",     hint: "Gym rings or a TRX-style trainer" },
   { id: "band",  name: "Resistance bands",       hint: "Loop bands for assistance or pulling" },
   { id: "chair", name: "Sturdy furniture",       hint: "Chair, bench, box or couch to prop on or hook feet under" },
-  { id: "table", name: "Sturdy table / low bar", hint: "Something waist-high you can hang under and row" },
+  { id: "table", name: "Sturdy table / low bar", hint: "Waist-high and solid enough to hang under and row — a dip station you can lie under counts" },
 ];
 const EQUIP_DEFAULT = ["bar", "dips", "chair"];
 
@@ -55,7 +55,7 @@ const SLOTS = {
       { key: "back_floor", lo: 8, hi: 15, levels: ["Prone Y-T-W Raises", "Prone Y-T-W Raises (2s holds)", "Reverse Snow Angels"] },
     ]},
     { cat: "Horizontal Pull", type: "reps", sets: 3, lo: 6, hi: 15, rest: 90, options: [
-      { key: "row", needs: "bar|dips|table", levels: ["Incline Rows (upright)", "Inverted Rows", ["Feet-Elevated Inverted Rows", "chair"], "Archer Rows", "One-arm Row Progression"] },
+      { key: "row", needs: "table", levels: ["Incline Rows (upright)", "Inverted Rows", ["Feet-Elevated Inverted Rows", "chair"], "Archer Rows", "One-arm Row Progression"] },
       { key: "ring_row", needs: "rings", levels: ["Ring Rows (upright)", "Ring Rows", ["Feet-Elevated Ring Rows", "chair"], "Archer Ring Rows", "One-arm Ring Rows"] },
       { key: "band_row", needs: "band", lo: 8, hi: 15, levels: ["Seated Band Rows (light band)", "Seated Band Rows (heavy band)", "Single-arm Band Rows"] },
       { key: "door_row", lo: 8, hi: 15, levels: ["Doorframe Rows (upright)", "Doorframe Rows (deep lean)", "Single-arm Doorframe Rows"] },
@@ -86,7 +86,7 @@ const RUNG_RANGE = {
 
 /* Honest gaps, shown in the equipment screen when a slot had to fall back. key → note */
 const GAP_NOTES = {
-  door_row: "No bar, rings or bands: vertical pulling is limited to doorframe rows. A doorway pull-up bar is the single biggest upgrade for this plan.",
+  door_row: "Doorframe rows are your pulling fallback. A pull-up bar, rings, bands or a sturdy table to row under all let you progress further.",
   back_floor: "No way to row your bodyweight: upper-back work is light (floor raises only). Bands, rings, a sturdy table or a low bar fix this.",
   band_pulldown: "Band pulldowns stand in for pull-ups. They work the same muscles, but a pull-up bar lets you progress much further.",
   floor_flex: "No bar or rings to hang from, so core flexion uses floor moves.",

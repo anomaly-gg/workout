@@ -17,6 +17,10 @@ const def = T("buildPlan(EQUIP_DEFAULT).plan");
 // The one deliberate addition since the original plan: hamstring curls in Workout A, right after squats.
 check(def.A.exercises[4] && def.A.exercises[4].key === "legcurl", "Workout A has the hamstring-curl slot after squats");
 def.A.exercises = def.A.exercises.filter(e => e.key !== "legcurl");
+// And a doorway bar / dip bars don't count as somewhere to row (2026-10-21): without a table, rows fall back to doorframe rows.
+check(def.B.exercises[1] && def.B.exercises[1].key === "door_row", "bar + dips + chair → doorframe rows, not inverted rows");
+check(T(`buildPlan(["bar", "dips", "chair", "table"]).plan.B.exercises[1].key`) === "row", "with a table, inverted rows are back");
+def.B.exercises[1] = T(`buildPlan(["bar", "dips", "chair", "table"]).plan.B.exercises[1]`);
 ["A", "B"].forEach(w => {
   check(def[w].exercises.length === oldPlan[w].exercises.length, `default ${w} exercise count`);
   oldPlan[w].exercises.forEach((o, i) => {
@@ -69,7 +73,7 @@ const thin = T(`nutritionTargets({ sex: "f", age: 25, heightCm: 170, weightKg: 5
 check(thin.kcal === thin.tdee, "BMI<18.5 never gets a deficit");
 const big = T(`nutritionTargets({ sex: "m", age: 40, heightCm: 175, weightKg: 120, activity: "sed" }, "general")`);
 check(big.protein[0] === 125, `BMI≥30 protein uses BMI-25 reference weight (${big.protein})`);
-T(`settings.equipment = ["bar", "dips", "chair"]; settings.sets = undefined; applyEquipment();`);
+T(`settings.equipment = ["bar", "dips", "chair", "table"]; settings.sets = undefined; applyEquipment();`);
 const pr = (key, pl) => T(`placementRung(exDef("${key}"), ${JSON.stringify(pl)}, settings.equipment)`);
 check(pr("pushup", { push: 2 }) === 2, "8–19 push-ups → Push-ups");
 check(pr("pullup", { pull: 1 }) === 0, "1–4 pull-ups, no band → snaps down to negatives");
