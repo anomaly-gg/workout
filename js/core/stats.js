@@ -30,17 +30,17 @@ function bestAtLevel(key, level, beforeTs = Infinity) {
 
 /* Coaching line for an exercise: { text, tone: "up"|"new"|"push"|"own", ready, aim } */
 function suggest(ex) {
-  const lv = lvlOf(ex.key), last = lastEntry(ex.key), { lo, hi } = rangeOf(ex, lv);
-  if (deloadActive()) return { text: "Deload — easy reps", tone: "own", ready: false, aim: lo };
-  if (!last) return { text: "First time — aim " + lo, tone: "new", ready: false, aim: lo };
+  if (deloadActive()) return { text: "Deload — easy reps", tone: "own", ready: false, aim: ex.lo };
+  const lv = lvlOf(ex.key), last = lastEntry(ex.key);
+  if (!last) return { text: "First time — aim " + ex.lo, tone: "new", ready: false, aim: ex.lo };
   const done = doneSets(last), best = bestOf(last);
-  const maxed = last.level === lv && done.length >= ex.sets && done.every(s => num(s.r) >= hi);
-  if (maxed && nextRung(ex.key) !== null) return { text: "Level up ready", tone: "up", ready: true, aim: hi };
-  if (last.level < lv) return { text: "New rung — aim " + lo, tone: "new", ready: false, aim: lo };
-  if (last.level > lv) return { text: "Rebuild — aim " + lo, tone: "new", ready: false, aim: lo };
-  if (maxed) return { text: "Top rung maxed. Own it.", tone: "own", ready: false, aim: hi };
-  if (best >= hi) return { text: `${hi} on every set`, tone: "push", ready: false, aim: hi };
-  const aim = clamp(best + 1, lo, hi);
+  const maxed = last.level === lv && done.length >= ex.sets && done.every(s => num(s.r) >= ex.hi);
+  if (maxed && nextRung(ex.key) !== null) return { text: "Level up ready", tone: "up", ready: true, aim: ex.hi };
+  if (last.level < lv) return { text: "New rung — aim " + ex.lo, tone: "new", ready: false, aim: ex.lo };
+  if (last.level > lv) return { text: "Rebuild — aim " + ex.lo, tone: "new", ready: false, aim: ex.lo };
+  if (maxed) return { text: "Top rung maxed. Own it.", tone: "own", ready: false, aim: ex.hi };
+  if (best >= ex.hi) return { text: `${ex.hi} on every set`, tone: "push", ready: false, aim: ex.hi };
+  const aim = clamp(best + 1, ex.lo, ex.hi);
   return { text: "Beat " + best + " → " + aim, tone: "push", ready: false, aim };
 }
 const readyToLevel = () => deloadActive() ? [] : ALL_EX.filter(e => suggest(e).ready);
