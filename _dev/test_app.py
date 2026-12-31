@@ -88,6 +88,26 @@ def test_stretch_is_offered_after_stopping_early_and_back_returns(a):
         p.go_back(); p.wait_for_selector("#stretch", state="hidden")
         assert p.locator("#finish").is_visible()
 
+def test_an_update_waits_until_nothing_is_open(a):
+    with a.open() as p:
+        p.clock.install()
+        p.evaluate("sent = null; updateFound = () => { sent = null; waitingWorker = { postMessage: m => { sent = m; } }; applyUpdate(); }")
+        def held_until(close):
+            p.evaluate("updateFound()"); p.clock.run_for(5000)
+            assert p.evaluate("sent") is None, "the update interrupted: " + close
+            p.click(close); p.clock.run_for(2500)
+        p.click("#home [data-stretch]"); held_until("#stClose")
+        assert p.evaluate("sent") == "skipWaiting"
+        p.click("#svOnboard"); p.evaluate("updateFound()"); p.clock.run_for(5000)
+        assert p.evaluate("sent") is None, "the update interrupted the survey"
+        p.evaluate("closeSurvey()"); p.clock.run_for(2500)
+        assert p.evaluate("sent") == "skipWaiting"
+        p.click("#startBtn"); p.click(".set.active [data-check]"); p.click("#rSkip")
+        p.evaluate("updateFound()"); p.click("#sFinishTop"); p.click('#sheet [data-a="yes"]'); p.clock.run_for(5000)
+        assert p.locator("#finish").is_visible() and p.evaluate("sent") is None, "the update interrupted the finish screen"
+        p.click("#fDone"); p.clock.run_for(2500)
+        assert p.evaluate("sent") == "skipWaiting"
+
 def test_workout_paused_before_the_plank_left_still_opens(a):
     plank = {"key": "plank", "level": 1, "name": "Plank", "type": "timed", "sets": [{"r": "30", "done": False}]}
     done = {"workout": "A", "started": 1767000000000, "ended": 1767000100000, "entries": [{**plank, "sets": [{"r": "40", "done": True}]}]}

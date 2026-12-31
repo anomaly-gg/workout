@@ -1,5 +1,5 @@
 /* Installable app: service worker (hosted https only — never on the localhost dev server, so local edits
-   always show), the "Install app" prompt, and applying updates when not mid-workout. */
+   always show), the "Install app" prompt, and applying updates when nothing is in progress. */
 const IS_HOSTED = location.protocol === "https:" && !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
 let installPrompt = null, waitingWorker = null;
 
@@ -14,7 +14,8 @@ async function promptInstall() {
   installPrompt = null;
 }
 
-if (IS_HOSTED && "serviceWorker" in navigator) {
+function startUpdates() {
+  if (!IS_HOSTED || !("serviceWorker" in navigator)) return;
   navigator.serviceWorker.register("sw.js").then(reg => {
     const watch = w => w && w.addEventListener("statechange", () => {
       if (w.state === "installed" && navigator.serviceWorker.controller) { waitingWorker = w; applyUpdate(); }
@@ -24,13 +25,22 @@ if (IS_HOSTED && "serviceWorker" in navigator) {
     // Check for a new version whenever the app comes back to the foreground.
     document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") reg.update().catch(() => {}); });
   }).catch(() => {});
-  let reloading = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => { if (!reloading) { reloading = true; location.reload(); } });
+  // Reload when a NEW version takes over. On the very first visit the page is already the newest: nothing to reload.
+  let replacing = !!navigator.serviceWorker.controller, reloading = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!replacing) { replacing = true; return; }
+    if (!reloading) { reloading = true; location.reload(); }
+  });
 }
 
-/* Swap to the new version now — unless a workout is running; then it waits for the session to end. */
+/* Swap to the new version (reloads the page) — once nothing is in progress: no workout, and nothing open over the
+   screens (stretch, survey, finish screen, a sheet, a video…). Until then it keeps looking. */
+const UPDATE_RETRY_MS = 2000;
+let updateRetry = null;
 function applyUpdate() {
-  if (!waitingWorker || session) return;
+  clearTimeout(updateRetry);
+  if (!waitingWorker) return;
+  if (session || LAYERS.some(isOpen)) { updateRetry = setTimeout(applyUpdate, UPDATE_RETRY_MS); return; }
   waitingWorker.postMessage("skipWaiting");
   waitingWorker = null;
 }

@@ -12,5 +12,6 @@ document.addEventListener("pointerdown", unlockAudio, { once: true });
 settleDeload();
 show("home");
 if (session) openSession();   // resume a workout interrupted by refresh / closed tab
+startUpdates();
 startSync();
 startReminders();

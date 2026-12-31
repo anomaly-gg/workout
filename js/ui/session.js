@@ -30,7 +30,6 @@ function closeSession() {
   clearInterval(elapsedTimer);
   keepAwake(false);
   showLayer("session", false);
-  applyUpdate();   // a new app version waits until the workout is over
   scheduleSync();  // sync pauses during a workout
 }
 
