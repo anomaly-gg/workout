@@ -41,7 +41,7 @@ def main():
     if subprocess.run(["git", "diff", "--cached", "--quiet"]).returncode == 0:
         print("Nothing to commit.")
     else:
-        body = msg + "\n\nCo-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>"
+        body = msg + "\n\nCo-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>"
         subprocess.run(["git", "commit", "-q", "-m", body], check=True)
     subprocess.run(["git", "push", "-q", "origin", "main"], check=True)
     print("Pushed. Live in ~1 minute at https://anomaly-gg.github.io/workout/")
