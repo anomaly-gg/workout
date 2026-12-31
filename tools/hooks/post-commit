@@ -1,0 +1,3 @@
+#!/bin/sh
+# After a commit: the report card opens in Notepad when a health count changed (health-kit).
+python tools/health/health.py --opened-if-changed >/dev/null 2>&1 || true

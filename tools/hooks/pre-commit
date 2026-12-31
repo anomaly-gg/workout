@@ -1,0 +1,4 @@
+#!/bin/sh
+# The commit gate (health-kit): tests pass and no health count is worse, or the commit is refused.
+# Git runs this for every commit. Never bypass it (--no-verify).
+exec python tools/health/gate.py

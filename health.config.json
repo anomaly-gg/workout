@@ -1,0 +1,33 @@
+{
+  "name": "Workout app",
+  "source": ["index.html", "js", "css", "worker/src", "_dev/deploy.py"],
+  "tests": ["_dev/test_planner.js", "_dev/test_sync.js", "_dev/test_reminders.mjs", "_dev/local_worker.mjs", "_dev/test_app.py"],
+  "extensions": [".js", ".mjs", ".css", ".html", ".py"],
+  "import_line": "<script|<link|\\bimport\\b|require\\(",
+  "comment": "//",
+  "test_command": "python _dev/test_all.py",
+  "forbidden_in_commits": ["inbox.txt", "outbox.txt"],
+  "open_report": true,
+  "size": { "limit": 500, "big": 400, "near": 480 },
+  "tangled_over": 20,
+  "name_branches": { "exclude": ["js/data"], "own": true, "own_with_page": true },
+  "manifests": ["index.html"],
+  "entry_points": [
+    { "test_line": "a\\.open\\(", "loads": ["index.html"] }
+  ],
+  "untested_exclude": ["_dev/deploy.py"],
+  "counters": [
+    {
+      "key": "loose_colours",
+      "label": "Colours written straight into screen code",
+      "meaning": "Colour codes typed directly into a screen instead of using the app's named colours. Each one is a spot that won't follow if the look changes.",
+      "pattern": "#[0-9A-Fa-f]{6}\\b",
+      "in": ["js/ui"]
+    }
+  ],
+  "labels": {
+    "untested": {
+      "meaning": "Parts no test ever runs. The tests open the real app in Chrome, so every screen it loads counts as run. Not counted: the script that puts a new version live (it needs the internet)."
+    }
+  }
+}

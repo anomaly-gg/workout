@@ -2,3 +2,5 @@ _backup/
 __pycache__/
 *.pyc
 .wrangler/
+inbox.txt
+outbox.txt

@@ -1,14 +1,18 @@
-/* Two simulated devices against the LIVE sync worker. Run: node _dev/test_sync.js
-   Creates a throwaway sync space and deletes ONLY that row when done (the table also holds his real data —
+/* Two simulated devices syncing. Same checks, two servers:
+     node _dev/test_sync.js --local   the worker's own code, in this process, on an in-memory database (the commit gate)
+     node _dev/test_sync.js           the LIVE worker (run after changing sync or the worker)
+   Live: creates a throwaway sync space and deletes ONLY that row when done (the table also holds real data —
    never clean up with an unscoped DELETE). */
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const root = path.join(__dirname, "..");
+const LOCAL = process.argv.includes("--local");
+let send = fetch;
 const FILES = ["js/data/plan.js", "js/data/cues.js", "js/data/videos.js", "js/core/util.js", "js/core/store.js", "js/core/weights.js", "js/core/planner.js", "js/core/sync.js"];
 
 function device(seed = {}) {
   const ls = new Map(Object.entries(seed).map(([k, v]) => [k, JSON.stringify(v)]));
   const ctx = {
-    console, fetch, setTimeout, clearTimeout, navigator: { onLine: true },
+    console, fetch: (...a) => send(...a), setTimeout, clearTimeout, navigator: { onLine: true },
     localStorage: { getItem: k => ls.has(k) ? ls.get(k) : null, setItem: (k, v) => ls.set(k, String(v)), removeItem: k => ls.delete(k) },
   };
   vm.createContext(ctx);
@@ -22,6 +26,7 @@ const check = (ok, msg) => { console.log((ok ? "ok   " : "FAIL ") + msg); if (!o
 const h = (t, w = "A") => ({ workout: w, started: t, ended: t + 1, entries: [] });
 
 (async () => {
+  if (LOCAL) send = (await import("./local_worker.mjs")).localFetch();
   // PC: legacy data from before sync existed (no meta timestamps at all).
   const pc = device({ wo_history_v2: [h(1000), h(2000, "B")], wo_levels_v2: { pullup: 2, squat: 1 }, wo_settings_v2: { weeklyGoal: 3, equipment: ["bar", "dips", "chair"] } });
   const phone = device({});
@@ -74,6 +79,7 @@ const h = (t, w = "A") => ({ workout: w, started: t, ended: t + 1, entries: [] }
   check(/No sync found/.test(err || ""), "unknown code → clear error");
 
   console.log(fails ? `${fails} FAILURES` : "ALL SYNC CHECKS PASS");
+  if (LOCAL) process.exit(fails ? 1 : 0);
   if (!/^[0-9A-HJKMNP-TV-Z]{20}$/.test(id)) throw new Error("refusing to clean up: bad id " + id);
   require("child_process").execSync(`npx wrangler d1 execute workout-sync --remote --command "DELETE FROM spaces WHERE id = '${id}'"`,
     { cwd: path.join(root, "worker"), stdio: "ignore" });

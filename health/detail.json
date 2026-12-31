@@ -1,0 +1,17 @@
+{
+ "big_excess": {},
+ "loose_colours": {
+  "js/ui/finish.js": 4,
+  "js/ui/progress.js": 2
+ },
+ "name_branches": {
+  "js/app.js": 1,
+  "js/ui/feedback.js": 2,
+  "js/ui/pwa.js": 2,
+  "js/ui/sync.js": 1,
+  "worker/src/index.js": 5
+ },
+ "over_limit": {},
+ "tangled": {},
+ "untested": {}
+}
