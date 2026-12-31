@@ -1,10 +1,12 @@
 /* Exercise library for the plan generator. Pure bodyweight, A/B full body, variation-ladder progression (LOCKED design).
-   The plan = 12 movement-pattern SLOTS. Each slot lists candidate ladders in priority order; the generator picks the
+   The plan = one movement pattern per SLOT. Each slot lists candidate ladders in priority order; the generator picks the
    first one your equipment allows (and whose key isn't already used). A rung written as ["Name", "need"] needs that
    equipment ("a|b" = either one); rungs you can't do are skipped when climbing.
-   With EQUIP_DEFAULT the generator reproduces the original hand-built plan (same keys → history carries over),
-   plus the hamstring-curl slot added to Workout A on 2026-10-01.
-   type: "reps" = log reps · "timed" = log seconds. */
+   With EQUIP_DEFAULT the generator reproduces the original hand-built plan (same keys → history carries over), except:
+   - 2026-10-01: hamstring curls added to Workout A;
+   - 2026-12-31: side plank (A, replacing the front plank) and lower back (B) added, right after the first pull ON PURPOSE:
+     the plan only trained the front of the core, and what sits last is what gets skipped when a session is cut short.
+   type: "reps" = log reps · "timed" = log seconds. perSide: a timed set is held on one side, then the other. */
 
 const EQUIPMENT = [
   { id: "bar",   name: "Pull-up bar",            hint: "Doorway or wall-mounted" },
@@ -23,6 +25,9 @@ const SLOTS = {
       { key: "ring_pullup", needs: "rings", levels: ["Ring Pull-up Negatives (5s down)", ["Band-Assisted Ring Pull-ups", "band"], "Ring Pull-ups", "L-sit Ring Pull-ups", "Archer Ring Pull-ups"] },
       { key: "band_pulldown", needs: "band", lo: 8, hi: 15, levels: ["Kneeling Band Pulldowns (light band)", "Kneeling Band Pulldowns (medium band)", "Kneeling Band Pulldowns (heavy band)", "Single-arm Band Pulldowns"] },
       { key: "door_row", lo: 8, hi: 15, levels: ["Doorframe Rows (upright)", "Doorframe Rows (deep lean)", "Single-arm Doorframe Rows"] },
+    ]},
+    { cat: "Core · Sides", type: "timed", perSide: true, sets: 3, lo: 15, hi: 30, rest: 45, options: [
+      { key: "sideplank", levels: ["Knee Side Plank", "Side Plank", "Side Plank Thread-the-Needle", ["Feet-Elevated Side Plank", "chair"], "Star Side Plank"] },
     ]},
     { cat: "Vertical Push", type: "reps", sets: 3, lo: 5, hi: 12, rest: 120, options: [
       { key: "dip", needs: "dips", levels: [["Bench Dips (feet on floor)", "chair"], "Dip Negatives (5s down)", "Bar Dips", "L-sit Dips", "Deep Dips", "Korean Dips"] },
@@ -43,9 +48,6 @@ const SLOTS = {
       { key: "hlr", needs: "bar|rings", levels: ["Lying Leg Raises", "Hanging Knee Tucks", "Hanging Knee Raises", "Hanging Leg Raises", "Toes-to-Bar"] },
       { key: "floor_flex", levels: ["Dead Bugs", "Reverse Crunches", "Lying Leg Raises", "V-ups"] },
     ]},
-    { cat: "Core · Anti-extension", type: "timed", sets: 3, lo: 20, hi: 45, rest: 60, options: [
-      { key: "plank", levels: ["Knee Plank", "Plank", "Long-Lever Plank", "RKC Plank", "Single-arm Plank"] },
-    ]},
   ],
   B: [
     { cat: "Vertical Pull", type: "reps", sets: 3, lo: 5, hi: 12, rest: 120, options: [
@@ -53,6 +55,9 @@ const SLOTS = {
       { key: "ring_chinup", needs: "rings", levels: ["Ring Chin-up Negatives (5s down)", "Ring Chin-ups", "L-sit Ring Chin-ups", "Archer Ring Chin-ups"] },
       { key: "band_facepull", needs: "band", lo: 10, hi: 20, levels: ["Band Pull-aparts", "Band Face Pulls", "Band Face Pulls (heavier band)"] },
       { key: "back_floor", lo: 8, hi: 15, levels: ["Prone Y-T-W Raises", "Prone Y-T-W Raises (2s holds)", "Reverse Snow Angels"] },
+    ]},
+    { cat: "Lower Back", type: "reps", sets: 3, lo: 6, hi: 12, rest: 60, options: [
+      { key: "backext", levels: ["Bird Dogs", "Bird Dogs (5s holds)", "Alternating Supermans", "Supermans", "Supermans (3s holds)"] },
     ]},
     { cat: "Horizontal Pull", type: "reps", sets: 3, lo: 6, hi: 15, rest: 90, options: [
       { key: "row", needs: "bar|dips|table", levels: ["Incline Rows (upright)", "Inverted Rows", ["Feet-Elevated Inverted Rows", "chair"], "Archer Rows", "One-arm Row Progression"] },
@@ -74,6 +79,16 @@ const SLOTS = {
       { key: "hollow", levels: ["Tuck Hollow Hold", "Hollow Hold", "Hollow Hold (arms overhead)", "Hollow Rocks", "Extended Hollow Rocks"] },
     ]},
   ],
+};
+
+/* Ladders no longer in the plan. Kept so their history still shows, and a workout paused before the change still opens. */
+const RETIRED = {
+  A: [
+    { cat: "Core · Anti-extension", type: "timed", sets: 3, lo: 20, hi: 45, rest: 60, options: [
+      { key: "plank", levels: ["Knee Plank", "Plank", "Long-Lever Plank", "RKC Plank", "Single-arm Plank"] },
+    ]},
+  ],
+  B: [],
 };
 
 /* Honest gaps, shown in the equipment screen when a slot had to fall back. key → note */

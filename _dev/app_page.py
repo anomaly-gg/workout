@@ -9,7 +9,11 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 
+class Server(ThreadingHTTPServer):
+    request_queue_size = 128  # the app loads ~50 files at once; the default (5) refuses some of them
+
 class Quiet(SimpleHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"  # one connection serves many files
     def log_message(self, *a): pass
 
 class App:
@@ -25,10 +29,12 @@ class App:
         page = ctx.new_page()
         page.set_default_timeout(5000)
         page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("requestfailed", lambda r: r.url.startswith(self.base) and errors.append(f"didn't load: {r.url} ({r.failure})"))
         saved = {f"wo_{k}_v2": json.dumps(v) for k, v in store.items()}
         page.add_init_script("if (!localStorage.seeded) { Object.assign(localStorage, %s, { seeded: 1 }); }" % json.dumps(saved))
-        page.goto(self.base + "/index.html")
         try:
+            page.goto(self.base + "/index.html")
+            assert not errors, f"errors while opening: {errors}"
             yield page
             assert not errors, f"errors on the page: {errors}"
         finally:
@@ -36,7 +42,7 @@ class App:
 
 @contextmanager
 def app():
-    srv = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=str(ROOT)))
+    srv = Server(("127.0.0.1", 0), partial(Quiet, directory=str(ROOT)))
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     try:
         with sync_playwright() as p:

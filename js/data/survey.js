@@ -12,8 +12,8 @@ const DAYS = [
   { id: 4, name: "4 days", hint: "A B A B — more volume, still recovers" },
 ];
 const SESSION_TIME = [
-  { id: 2, name: "~25 minutes", hint: "2 sets per exercise" },
-  { id: 3, name: "~40 minutes", hint: "3 sets per exercise" },
+  { id: 2, name: "~30 minutes", hint: "2 sets per exercise" },
+  { id: 3, name: "~45 minutes", hint: "3 sets per exercise" },
 ];
 const ACTIVITY = [
   { id: "sed",   f: 1.2,   name: "Mostly sitting",    hint: "Desk job, little walking" },
@@ -35,8 +35,9 @@ const START_RUNG = {
   chair_dip: ["push", [0, 0, 1, 2]], ring_dip: ["push", [0, 0, 0, 0]], pike: ["push", [0, 0, 0, 1]],
   pullup: ["pull", [0, 1, 2, 3]], chinup: ["pull", [0, 1, 2, 3]], ring_pullup: ["pull", [0, 1, 2, 3]],
   ring_chinup: ["pull", [0, 0, 1, 2]], row: ["pull", [0, 1, 2, 3]], ring_row: ["pull", [0, 1, 2, 3]],
-  hlr: ["core", [0, 1, 2, 3]], floor_flex: ["core", [0, 1, 2, 3]], plank: ["core", [0, 1, 2, 3]], hollow: ["core", [0, 0, 1, 2]],
+  hlr: ["core", [0, 1, 2, 3]], floor_flex: ["core", [0, 1, 2, 3]], sideplank: ["core", [0, 0, 1, 1]], hollow: ["core", [0, 0, 1, 2]],
   squat: ["legs", [0, 1, 2]], lunge: ["legs", [0, 0, 1]], hamstring: ["legs", [0, 0, 1]], legcurl: ["legs", [0, 0, 1]],
+  backext: ["core", [0, 0, 1, 1]],
 };
 
 const GOAL_FOCUS = {

@@ -13,7 +13,8 @@ function headline() {
 function renderHome() {
   const w = nextWorkout(), other = w === "A" ? "B" : "A";
   const plan = PLAN[w], [h1, h2] = headline();
-  const sets = plan.exercises.reduce((s, e) => s + (deloadActive() ? deloadSets(e.sets) : e.sets), 0);
+  const sets = plan.exercises.reduce((s, e) => s + setsToday(e), 0);
+  const shortSets = setsToday(plan.exercises[0], true), canShorten = shortSets < setsToday(plan.exercises[0]);
   const rk = rank(), st = weekStreak(), ready = readyToLevel();
   const weekCount = sessionsInWeek(Date.now()), goal = settings.weeklyGoal;
   const today = startOfDay(Date.now()), wk = startOfWeek(Date.now());
@@ -51,9 +52,11 @@ function renderHome() {
             <li><span class="n">${String(i + 1).padStart(2, "0")}</span><span class="nm">${esc(curName(e.key))}</span>${pipsHtml(e.key, w)}</li>`).join("")}
         </ol>
         <button class="btn-go ${w === "B" ? "fire" : ""}" id="startBtn">Start workout ${ICON.arrow}</button>
+        ${canShorten ? `<button class="btn short-btn" id="shortBtn">Short on time: ${shortSets} set${shortSets === 1 ? "" : "s"} each, ~${estMinutes(w, true)} min</button>` : ""}
       </div>
     </section>
     <button class="swap-link" id="swapBtn">or do Workout ${other} instead</button>
+    ${stretchCardHtml("Stiff, or resting today?")}
 
     <div class="week card">
       ${ringSvg(weekCount / goal, 92, 8, weekCount >= goal ? "var(--fire)" : "var(--volt)",
@@ -139,6 +142,8 @@ function renderHome() {
   saveReminderText();
   wireDeloadCard();
   $("#startBtn").onclick = () => startWorkout(w);
+  if ($("#shortBtn")) $("#shortBtn").onclick = () => startWorkout(w, true);
+  wireStretchCard($("#home"));
   $("#swapBtn").onclick = () => startWorkout(other);
   $("#settingsBtn").onclick = openSettings;
   $("#sciBtn").onclick = openScience;

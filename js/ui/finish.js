@@ -27,6 +27,8 @@ function openFinish(entry, weekBefore) {
         ${hold ? `<div><div class="display tnum">${hold}s</div><span>held</span></div>` : ""}
       </div>
 
+      ${stretchCardHtml("Stretch before you go")}
+
       ${prs.length ? `<div class="f-block">
         <div class="f-h">${ICON.trophy} New personal bests</div>
         ${prs.map(p => `<div class="f-row"><span>${esc(p.name)}</span><b>${p.prev}${p.unit} → ${p.best}${p.unit}</b></div>`).join("")}
@@ -53,6 +55,7 @@ function openFinish(entry, weekBefore) {
     b.replaceWith(Object.assign(document.createElement("span"), { className: "chip up", textContent: "Climbed" }));
     toast("Next session: " + curName(e.key));
   });
+  wireStretchCard($("#finish"));
   $("#fDone").onclick = () => { stopConfetti(); showLayer("finish", false); show("home"); };
   showLayer("finish", true);
   $("#finish").scrollTop = 0;

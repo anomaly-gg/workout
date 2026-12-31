@@ -28,13 +28,16 @@ function bestAtLevel(key, level, beforeTs = Infinity) {
   return best;
 }
 
+/* Sets that must all hit the top to earn a level-up: all of them, or all of a short workout's (never fewer than 2). */
+const setsToProve = (ex, last) => Math.min(ex.sets, Math.max(2, last.planned || ex.sets));
+
 /* Coaching line for an exercise: { text, tone: "up"|"new"|"push"|"own", ready, aim } */
 function suggest(ex) {
   if (deloadActive()) return { text: "Deload — easy reps", tone: "own", ready: false, aim: ex.lo };
   const lv = lvlOf(ex.key), last = lastEntry(ex.key);
   if (!last) return { text: "First time — aim " + ex.lo, tone: "new", ready: false, aim: ex.lo };
   const done = doneSets(last), best = bestOf(last);
-  const maxed = last.level === lv && done.length >= ex.sets && done.every(s => num(s.r) >= ex.hi);
+  const maxed = last.level === lv && done.length >= setsToProve(ex, last) && done.every(s => num(s.r) >= ex.hi);
   if (maxed && nextRung(ex.key) !== null) return { text: "Level up ready", tone: "up", ready: true, aim: ex.hi };
   if (last.level < lv) return { text: "New rung — aim " + ex.lo, tone: "new", ready: false, aim: ex.lo };
   if (last.level > lv) return { text: "Rebuild — aim " + ex.lo, tone: "new", ready: false, aim: ex.lo };
@@ -51,8 +54,14 @@ const sessionHold  = h => (h.entries || []).reduce((s, e) => e.type !== "timed" 
 const sessionSets  = h => (h.entries || []).reduce((s, e) => s + doneSets(e).length, 0);
 const sessionMs    = h => h.ended ? h.ended - h.started : 0;
 
-function estMinutes(w) {
-  const secs = PLAN[w].exercises.reduce((s, e) => s + (deloadActive() ? deloadSets(e.sets) : e.sets) * (40 + e.rest), 0);
+/* Sets of an exercise today: fewer in a deload week, and one fewer again when short on time. */
+function setsToday(ex, short = false) {
+  const n = deloadActive() ? fewerSets(ex.sets) : ex.sets;
+  return short ? fewerSets(n) : n;
+}
+const setSecs = ex => ex.perSide ? 60 : 40;
+function estMinutes(w, short = false) {
+  const secs = PLAN[w].exercises.reduce((s, e) => s + setsToday(e, short) * (setSecs(e) + e.rest), 0);
   return Math.round(secs / 60 / 5) * 5;
 }
 

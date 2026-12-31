@@ -1,5 +1,6 @@
 /* Persistence. Keys are the v2 bodyweight schema — keep compatible, only add fields.
-   history entry: { workout, started, ended?, entries:[{ key, name, level, type, sets:[{ r, done }] }] }
+   history entry: { workout, started, ended?, deload?, short?, entries:[{ key, name, level, type, planned?, sets:[{ r, done }] }] }
+   (planned = how many sets that session asked for; r of a per-side hold = the shorter side)
    meta (for sync merging): { levelsAt:{ key: ts }, settingsAt: ts, deleted:[started…] } */
 const LS = {
   hist: "wo_history_v2",

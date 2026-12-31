@@ -63,6 +63,17 @@ const CUES = {
   "Hollow Hold (arms overhead)":"Same shape, arms by your ears — longer lever, harder.",
   "Hollow Rocks":"Hold the hollow shape and rock gently head-to-toe.",
   "Extended Hollow Rocks":"Fully extended rock — keep your low back down.",
+  // sides + lower back (added 2026-12-31)
+  "Knee Side Plank":"On your side, knees bent, elbow under your shoulder; lift your hips so knees, hips and shoulders line up.",
+  "Side Plank":"Elbow under your shoulder, legs straight; hips high, one straight line from head to heels.",
+  "Side Plank Thread-the-Needle":"From a side plank, reach your top arm under your body and back up, slowly; hips stay high.",
+  "Feet-Elevated Side Plank":"Side plank with your feet on a chair; don't let your hips sag.",
+  "Star Side Plank":"Side plank with your top leg lifted; keep your hips stacked.",
+  "Bird Dogs":"On hands and knees, reach one arm and the opposite leg long; back flat, hips level. Count reps per side.",
+  "Bird Dogs (5s holds)":"Same reach, held still for 5 seconds each time. Count reps per side.",
+  "Alternating Supermans":"Face down, lift one arm and the opposite leg a little, eyes on the floor. Count reps per side.",
+  "Supermans":"Face down, lift arms, chest and legs a little together; squeeze your glutes, neck long.",
+  "Supermans (3s holds)":"Same lift, held 3 seconds at the top. Low and long, no jerking.",
   // hamstring curl ladder (added 2026-10-01) — towel on a smooth floor, or socks on tiles
   "Sliding Leg Curl Negatives (3s out)":"On your back, heels on a towel, hips lifted; slide your heels out for 3 seconds, drop hips, reset.",
   "Sliding Leg Curls":"Hips up, heels on the towel; slide your heels out and pull them back in without letting your hips sag.",

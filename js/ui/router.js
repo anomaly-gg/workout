@@ -1,4 +1,4 @@
-/* Tab screens + bottom nav. Full-screen layers (session/rest/hold/finish) manage themselves. */
+/* Tab screens + bottom nav. Full-screen layers (session/rest/hold/finish/stretch) manage themselves. */
 const SCREENS = { home: () => renderHome(), skills: () => renderSkills(), progress: () => renderProgress(), history: () => renderHistory() };
 let currentScreen = "home";
 
@@ -14,7 +14,7 @@ function show(screen, opts = {}) {
 
 function showLayer(id, on) {
   $("#" + id).classList.toggle("hidden", !on);
-  const anyLayer = ["session", "finish", "survey"].some(l => !$("#" + l).classList.contains("hidden"));
+  const anyLayer = ["session", "finish", "survey", "stretch"].some(l => !$("#" + l).classList.contains("hidden"));
   $("#nav").classList.toggle("hidden", anyLayer);
   document.body.style.overflow = anyLayer ? "hidden" : "";
 }

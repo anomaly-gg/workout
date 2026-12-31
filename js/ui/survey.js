@@ -94,7 +94,7 @@ function bodyMetric() {
 
 function resultStep() {
   const { plan, gaps } = buildPlan(sv.equip, sv.sets);
-  const mins = ["A", "B"].map(w => plan[w].exercises.reduce((s, e) => s + e.sets * (40 + e.rest), 0) / 60);
+  const mins = ["A", "B"].map(w => plan[w].exercises.reduce((s, e) => s + e.sets * (setSecs(e) + e.rest), 0) / 60);
   const avgMin = Math.round((mins[0] + mins[1]) / 2 / 5) * 5;
   const body = sv.skipBody ? null : bodyMetric();
   const nut = body ? nutritionTargets({ ...body, activity: sv.activity }, sv.goal) : null;

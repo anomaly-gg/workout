@@ -8,7 +8,7 @@
 let guards = 0;          // our history entries currently on the stack
 let ignorePops = 0;      // popstates we caused ourselves while trimming
 const isOpen = id => !$("#" + id).classList.contains("hidden");
-const LAYERS = ["vidOverlay", "sheet", "hold", "rest", "survey", "finish", "session"];
+const LAYERS = ["vidOverlay", "sheet", "hold", "rest", "stretch", "survey", "finish", "session"];
 
 /* How many entries the current UI should have: one guard + one per open level. */
 const levelsNeeded = () => 1 + (currentScreen !== "home" ? 1 : 0) + LAYERS.filter(isOpen).length;
@@ -33,6 +33,7 @@ function handleBack() {
   }
   if (isOpen("hold")) { closeHold(); return true; }
   if (isOpen("rest")) { endRest(false); return true; }
+  if (isOpen("stretch")) { closeStretch(); return true; }
   if (isOpen("survey")) { if (svStep > 0) { svStep--; renderSurvey(); } else closeSurvey(); return true; }
   if (isOpen("finish")) { $("#fDone").click(); return true; }
   if (isOpen("session")) { exitSessionMenu(); return true; }

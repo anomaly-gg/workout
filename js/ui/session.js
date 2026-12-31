@@ -2,15 +2,15 @@
    session = { workout, started, idx, entries:[{ key, level, name, type, sets:[{ r, done }] }] } (persisted) */
 let elapsedTimer = null;
 
-function startWorkout(w) {
+function startWorkout(w, short = false) {
   unlockAudio();
   if (session) return openSession();
   session = {
-    workout: w, started: Date.now(), idx: 0, deload: deloadActive(),
+    workout: w, started: Date.now(), idx: 0, deload: deloadActive(), short,
     entries: PLAN[w].exercises.map(ex => {
       const aim = String(suggest(ex).aim);
       return { key: ex.key, level: lvlOf(ex.key), name: curName(ex.key), type: ex.type,
-        sets: Array.from({ length: deloadActive() ? deloadSets(ex.sets) : ex.sets }, () => ({ r: aim, done: false })) };
+        sets: Array.from({ length: setsToday(ex, short) }, () => ({ r: aim, done: false })) };
     }),
   };
   saveSession();
@@ -34,7 +34,7 @@ function closeSession() {
   scheduleSync();  // sync pauses during a workout
 }
 
-const curEx = () => exDef(curEntry().key);   // by key: a resumed session survives plan changes
+const curEx = () => exDef(curEntry().key);   // by key: a resumed session survives plan changes (exDef knows every ladder)
 const curEntry = () => session.entries[session.idx];
 const entryDone = e => e.sets.every(s => s.done);
 
@@ -45,7 +45,7 @@ function renderSession(keepScroll = false) {
   const timed = ex.type === "timed", unit = timed ? "sec" : "reps";
   const total = session.entries.length, isLast = session.idx === total - 1;
   const firstOpen = en.sets.findIndex(s => !s.done);
-  const target = timed ? `${ex.lo}–${ex.hi}s` : `${ex.lo}–${ex.hi} reps`;
+  const target = timed ? `${ex.lo}–${ex.hi}s${ex.perSide ? " per side" : ""}` : `${ex.lo}–${ex.hi} reps`;
   const lastSets = last && last.level === lv ? doneSets(last) : [];
   const allDone = session.entries.every(entryDone);
 
@@ -53,7 +53,7 @@ function renderSession(keepScroll = false) {
   <div class="s-wrap ${w}">
     <div class="s-top">
       <button class="icon-btn" id="sExit" aria-label="Exit">${ICON.close}</button>
-      <div class="s-clock"><div class="eyebrow">Workout ${w}${session.deload ? " · Deload" : ""}</div><div class="display tnum" id="sElapsed">${fmtClock((Date.now() - session.started) / 1000)}</div></div>
+      <div class="s-clock"><div class="eyebrow">Workout ${w}${session.deload ? " · Deload" : ""}${session.short ? " · Short" : ""}</div><div class="display tnum" id="sElapsed">${fmtClock((Date.now() - session.started) / 1000)}</div></div>
       <button class="btn s-finish-top" id="sFinishTop">Finish</button>
     </div>
     <div class="s-segs">
@@ -233,8 +233,8 @@ async function confirmFinish() {
 
 function finishWorkout() {
   const entry = {
-    workout: session.workout, started: session.started, ended: Date.now(), ...(session.deload ? { deload: true } : {}),
-    entries: session.entries.map(e => ({ key: e.key, name: e.name, level: e.level, type: e.type, sets: e.sets.filter(s => s.done) }))
+    workout: session.workout, started: session.started, ended: Date.now(), ...(session.deload ? { deload: true } : {}), ...(session.short ? { short: true } : {}),
+    entries: session.entries.map(e => ({ key: e.key, name: e.name, level: e.level, type: e.type, planned: e.sets.length, sets: e.sets.filter(s => s.done) }))
       .filter(e => e.sets.length),
   };
   if (!entry.entries.length) {

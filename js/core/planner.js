@@ -4,6 +4,15 @@
 
 const has = (equip, need) => !need || need.split("|").some(n => equip.includes(n));
 
+/* One slot + the ladder chosen for it → an exercise. */
+const makeExercise = (w, slot, opt, sets) => ({
+  key: opt.key, cat: slot.cat, workout: w,
+  type: opt.type || slot.type, perSide: !!slot.perSide, sets: sets || opt.sets || slot.sets,
+  lo: opt.lo || slot.lo, hi: opt.hi || slot.hi, rest: opt.rest || slot.rest,
+  levels: opt.levels.map(l => Array.isArray(l) ? l[0] : l),
+  needs: opt.levels.map(l => Array.isArray(l) ? l[1] : null),
+});
+
 function buildPlan(equip, sets = settings.sets) {
   const used = new Set(), gaps = [], plan = {};
   ["A", "B"].forEach(w => {
@@ -13,13 +22,7 @@ function buildPlan(equip, sets = settings.sets) {
       if (!opt) { gaps.push(`Nothing in your kit covers ${slot.cat} — Workout ${w} skips it.`); return; }
       used.add(opt.key);
       if (GAP_NOTES[opt.key]) gaps.push(GAP_NOTES[opt.key]);
-      plan[w].exercises.push({
-        key: opt.key, cat: slot.cat, workout: w,
-        type: opt.type || slot.type, sets: sets || opt.sets || slot.sets,
-        lo: opt.lo || slot.lo, hi: opt.hi || slot.hi, rest: opt.rest || slot.rest,
-        levels: opt.levels.map(l => Array.isArray(l) ? l[0] : l),
-        needs: opt.levels.map(l => Array.isArray(l) ? l[1] : null),
-      });
+      plan[w].exercises.push(makeExercise(w, slot, opt, sets));
     });
   });
   if (!equip.includes("chair")) gaps.push("No sturdy furniture: a few harder rungs (decline push-ups, Bulgarian split squats, Nordic curls) are skipped.");
@@ -34,7 +37,12 @@ function applyEquipment() {
 applyEquipment();
 
 /* ---- Lookups ---- */
-const exDef  = key => ALL_EX.find(e => e.key === key) || null;
+const inPlan = key => ALL_EX.some(e => e.key === key);
+/* Every ladder the app knows, in the plan or not (other equipment, retired): history and paused workouts may use them. */
+const EVERY_LADDER = [SLOTS, RETIRED].flatMap(all => Object.keys(all).flatMap(w =>
+  all[w].flatMap(slot => slot.options.map(opt => makeExercise(w, slot, opt)))))
+  .filter((e, i, all) => all.findIndex(x => x.key === e.key) === i);
+const exDef  = key => ALL_EX.find(e => e.key === key) || EVERY_LADDER.find(e => e.key === key) || null;
 const maxLvl = key => { const e = exDef(key); return e ? e.levels.length - 1 : 0; };
 const rungOk = (key, i) => { const e = exDef(key); return !!e && i >= 0 && i < e.levels.length && has(settings.equipment, e.needs[i]); };
 /* Next doable rung from `from` in direction dir (+1/-1), or null. */

@@ -4,7 +4,7 @@ const root = path.join(__dirname, "..");
 const ctx = { console, localStorage: { getItem: () => null, setItem() {}, removeItem() {} } };
 vm.createContext(ctx);
 const run = f => vm.runInContext(fs.readFileSync(path.join(root, f), "utf8"), ctx, { filename: f });
-["js/data/plan.js", "js/data/cues.js", "js/data/videos.js", "js/core/util.js", "js/core/store.js", "js/core/planner.js"].forEach(run);
+["js/data/plan.js", "js/data/cues.js", "js/data/videos.js", "js/data/stretches.js", "js/core/util.js", "js/core/store.js", "js/core/planner.js", "js/core/stretch.js"].forEach(run);
 const T = code => vm.runInContext(code, ctx);
 
 let fails = 0;
@@ -14,9 +14,14 @@ const check = (ok, msg) => { if (!ok) { fails++; console.log("FAIL:", msg); } };
 const old = fs.readFileSync(path.join(root, "_backup/index.v1.html"), "utf8");
 const oldPlan = vm.runInNewContext("(" + old.slice(old.indexOf("const PLAN = {") + 13, old.indexOf("};", old.indexOf("const PLAN = {")) + 1) + ")");
 const def = T("buildPlan(EQUIP_DEFAULT).plan");
-// The one deliberate addition since the original plan: hamstring curls in Workout A, right after squats.
-check(def.A.exercises[4] && def.A.exercises[4].key === "legcurl", "Workout A has the hamstring-curl slot after squats");
-def.A.exercises = def.A.exercises.filter(e => e.key !== "legcurl");
+// The deliberate changes since the original plan: hamstring curls after squats (A), side plank instead of front plank (A),
+// lower back (B). Side plank and lower back come second, so a workout cut short still includes them.
+const added = { A: ["sideplank", "legcurl"], B: ["backext"] };
+check(def.A.exercises[1].key === "sideplank" && def.B.exercises[1].key === "backext", "sides / lower back come right after the first pull");
+check(def.A.exercises[4].key === "squat" && def.A.exercises[5].key === "legcurl", "Workout A has the hamstring-curl slot after squats");
+check(def.A.exercises.length === 7 && def.B.exercises.length === 7, "both workouts have 7 moves");
+["A", "B"].forEach(w => { def[w].exercises = def[w].exercises.filter(e => !added[w].includes(e.key)); });
+oldPlan.A.exercises = oldPlan.A.exercises.filter(e => e.key !== "plank");
 ["A", "B"].forEach(w => {
   check(def[w].exercises.length === oldPlan[w].exercises.length, `default ${w} exercise count`);
   oldPlan[w].exercises.forEach((o, i) => {
@@ -42,7 +47,8 @@ for (let m = 0; m < 1 << ids.length; m++) {
     check(e.needs.some(nd => !nd || nd.split("|").some(x => eq.includes(x))), `no doable rung: ${e.key} with [${eq}]`);
     e.needs.forEach(nd => nd && nd.split("|").forEach(x => check(ids.includes(x), `unknown need ${x}`)));
   });
-  if (all.length < 12) check(gaps.some(g => g.startsWith("Nothing in your kit")), `missing slot not reported for [${eq}]`);
+  check(all.some(e => e.key === "sideplank") && all.some(e => e.key === "backext"), `sides and lower back covered for [${eq}]`);
+  if (all.length < T("SLOTS.A.length + SLOTS.B.length")) check(gaps.some(g => g.startsWith("Nothing in your kit")), `missing slot not reported for [${eq}]`);
 }
 
 // 4. Rung stepping skips unavailable rungs and never loses the stored index.
@@ -53,7 +59,17 @@ check(T(`prevRung("pullup")`) === 0, "pull-ups ↓ skips band-assisted");
 T(`settings.equipment = ["bar", "dips", "chair", "band"]; applyEquipment();`);
 check(T(`nextRung("pullup")`) === 3 && T(`prevRung("pullup")`) === 1, "with bands, band-assisted rung is back");
 T(`settings.equipment = []; applyEquipment(); levels = {};`);
-check(T(`lvlOf("pushup")`) === 0 && T(`exDef("pullup")`) === null, "bodyweight-only plan has no pull-up ladder");
+check(T(`lvlOf("pushup")`) === 0 && !T(`inPlan("pullup")`), "bodyweight-only plan has no pull-up ladder");
+T(`levels = { pullup: 2, plank: 3 };`);
+check(T(`curName("pullup")`) === "Pull-ups" && T(`curName("plank")`) === "RKC Plank", "ladders outside the plan keep their rung and names (history, paused workouts)");
+
+// 4b. Stretch routine: about 5 minutes with or without a bar, every stretch has a cue and a video.
+[["bar"], []].forEach(eq => {
+  const steps = T(`stretchSteps(${JSON.stringify(eq)})`), mins = T(`stretchMinutes(stretchSteps(${JSON.stringify(eq)}))`);
+  check(mins === 5, `stretch is ~5 min with [${eq}]: ${mins}`);
+  check(steps.some(s => s.name === "Easy Hang") === eq.includes("bar"), `hang only with a bar [${eq}]`);
+  steps.forEach(s => check(s.cue && s.secs && T("VIDEOS")[s.name], `stretch complete: ${s.name}`));
+});
 
 // 5. Nutrition maths (Mifflin–St Jeor) + guardrails, and placement → starting rungs.
 run("js/data/survey.js"); run("js/core/profile.js");
@@ -91,11 +107,21 @@ T("snoozeDeload()");
 check(T("deloadDue()") === false, "Not now → snoozed for a week");
 T("settings.deload.snooze = 0; startDeload()");
 check(T("deloadActive()") && T("readyToLevel().length") === 0 && T(`suggest(exDef("pushup")).tone`) === "own", "during deload: no level-up pressure, easy coaching");
-check(T("deloadSets(3)") === 2 && T("deloadSets(2)") === 1 && T("deloadSets(1)") === 1, "sets cut by about a third (3→2, 2→1, never 0)");
+check(T("fewerSets(3)") === 2 && T("fewerSets(2)") === 1 && T("fewerSets(1)") === 1, "sets cut by about a third (3→2, 2→1, never 0)");
 T(`history.push(${sess(Date.now() - 1000, 'deload: true,').replace(/"15"/g, '"8"')});`);
 check(T(`lastEntry("pushup").sets[0].r`) === "15", "deload sessions don't become next session's targets");
 T("settings.deload.active.end = Date.now() - 1; settleDeload()");
 check(!T("deloadActive()") && T("deloadDue()") === false && T("readyToLevel().length") === 1, "expired deload closes itself; counter restarts; level-up readiness returns");
+
+// 6b. Short on time: every move stays, with fewer sets; topping every set of a short workout still earns the level-up.
+T(`settings.deload = undefined; levels = { pushup: 2 };`);
+check(T(`["A", "B"].every(w => PLAN[w].exercises.every(e => setsToday(e, true) === 2))`), "short workout = 2 sets of every move");
+check(T(`estMinutes("A", true)`) < T(`estMinutes("A")`), "short workout is quicker");
+const shortLog = (reps, planned) => T(`history = [{ workout: "A", started: 1, ended: 2, short: true, entries: [{ key: "pushup", name: "Push-ups", level: 2, type: "reps", planned: ${planned}, sets: ${JSON.stringify(reps.map(r => ({ r, done: true })))} }] }]; suggest(exDef("pushup")).ready`);
+check(shortLog(["15", "15"], 2) === true, "2 of 2 sets at the top → level-up");
+check(shortLog(["15", "15"], 3) === false, "2 of 3 sets at the top → not yet");
+check(shortLog(["15"], 1) === false, "one set alone never earns a level-up");
+T(`history = [];`);
 
 // 7. Bodyweight log.
 run("js/core/weights.js");

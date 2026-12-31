@@ -38,23 +38,30 @@ const SCIENCE = [
   {
     title: "Rest long enough to repeat the effort",
     finding: "Resting more than 60 seconds between sets gave a small hypertrophy benefit; past about 90 seconds no further difference was detected.",
-    app: "The rest timer gives 90–120s on the big moves and 60–75s on core holds.",
+    app: "The rest timer gives 90–120s on the big moves and 45–75s on core moves.",
     src: "Singer et al., Front Sports Act Living, 2024",
     url: "https://pubmed.ncbi.nlm.nih.gov/39205815/",
   },
   {
     title: "Cover every movement pattern",
     finding: "Both ACSM position stands call for training all major muscle groups with multi-joint exercises, using both two-sided and single-side moves.",
-    app: "Your plan is built from 12 movement-pattern slots (vertical and horizontal pull and push, knee- and hip-dominant legs, three kinds of core). Each slot gets the best ladder your equipment allows.",
+    app: `Your plan is built from ${SLOTS.A.length + SLOTS.B.length} movement-pattern slots (vertical and horizontal pull and push, knee- and hip-dominant legs, and core from the front, sides and back). Each slot gets the best ladder your equipment allows.`,
     src: "ACSM 2009 & 2026",
     url: "https://acsm.org/science-spotlight-acsm-releases-new-position-stand-on-resistance-training/",
   },
   {
     title: "Big moves first",
     finding: "Both ACSM position stands advise doing multi-joint and higher-intensity exercises earlier in the session.",
-    app: "Every session opens with pulls and pushes, then legs, and ends with core.",
+    app: "Every session opens with a hard pull, then pushes and legs, and ends with front core. One exception: the short side-plank or lower-back move comes second, so it still gets done when you stop early.",
     src: "ACSM 2009 & 2026",
     url: "https://sfu.ca/~ryand/kin343/ACSMresistance.pdf",
+  },
+  {
+    title: "Strength plus stretching for your back",
+    finding: "A meta-analysis of 16 trials found exercise cut the risk of low back pain by about a third. The authors recommend strengthening combined with either stretching or aerobic exercise, 2–3 times a week. For back pain that has lasted over 12 weeks, a 249-trial Cochrane review found exercise probably reduces pain. Neither shows that one particular move or stretch is the fix.",
+    app: "Side planks (A) and a lower-back ladder (B) balance the front-of-core work, and a 5-minute guided stretch is offered after every workout and on Home. See a doctor about pain that lasts weeks, follows a fall or runs down a leg.",
+    src: "Shiri et al., Am J Epidemiol, 2018 · Hayden et al., Cochrane, 2021",
+    url: "https://pubmed.ncbi.nlm.nih.gov/29053873/",
   },
   {
     title: "Nordic curls protect your hamstrings",

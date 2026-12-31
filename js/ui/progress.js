@@ -55,14 +55,14 @@ function renderProgress() {
   const recent = history.slice(-12), vols = recent.map(sessionReps), vmax = Math.max(...vols, 1);
   const thisMonth = history.filter(h => new Date(h.started).getMonth() === new Date().getMonth() && new Date(h.started).getFullYear() === new Date().getFullYear()).length;
 
-  const rows = ALL_EX.map(ex => {
+  const rows = [...ALL_EX, ...EVERY_LADDER.filter(e => !inPlan(e.key))].map(ex => {
     const pts = exHistory(ex.key); if (!pts.length) return "";
     const lv = lvlOf(ex.key), pr = bestAtLevel(ex.key, lv), unit = ex.type === "timed" ? "s" : "";
     const color = ex.workout === "B" ? "#ff6a2b" : "#d4ff3a";
     return `<div class="trend">
       <div class="trend-info">
         <div class="trend-nm">${esc(ex.levels[lv])}</div>
-        <div class="trend-sub">Rung ${lv + 1}/${ex.levels.length} · ${pr ? "best " + pr + unit : "not logged at this rung"} · ${pts.length}×</div>
+        <div class="trend-sub">${inPlan(ex.key) ? "" : "Not in your plan now · "}Rung ${lv + 1}/${ex.levels.length} · ${pr ? "best " + pr + unit : "not logged at this rung"} · ${pts.length}×</div>
       </div>
       ${sparkline(pts.map(p => p.level * (ex.hi + 5) + p.best), 96, 40, color)}
     </div>`;

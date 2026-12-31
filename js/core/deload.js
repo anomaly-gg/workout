@@ -41,4 +41,4 @@ function settleDeload() {
 
 const deloadDay = () => Math.min(DELOAD_DAYS, Math.floor((Date.now() - deloadState().active.start) / DAY) + 1);
 /* About a third fewer sets: 3 → 2, 2 → 1. */
-const deloadSets = sets => Math.max(1, sets - 1);
+const fewerSets = sets => Math.max(1, sets - 1);

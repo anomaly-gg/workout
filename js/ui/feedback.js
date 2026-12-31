@@ -24,7 +24,7 @@ async function keepAwake(on) {
     } else if (!on && wakeLock) { await wakeLock.release(); wakeLock = null; }
   } catch (e) {}
 }
-document.addEventListener("visibilitychange", () => { if (session && document.visibilityState === "visible") keepAwake(true); });
+document.addEventListener("visibilitychange", () => { if ((session || stretchRun) && document.visibilityState === "visible") keepAwake(true); });
 
 let toastTimer = null;
 function toast(msg, ms = 2600) {

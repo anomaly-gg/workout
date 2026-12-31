@@ -46,7 +46,7 @@ function renderEquipment() {
         <div class="eq-w">
           <div class="eq-w-h"><span class="wtag ${w}">${w}</span> Workout ${w}</div>
           ${plan[w].exercises.map(ex => `
-            <div class="eq-row ${exDef(ex.key) ? "" : "new"}">
+            <div class="eq-row ${inPlan(ex.key) ? "" : "new"}">
               <span class="eq-cat">${esc(ex.cat)}</span>
               <span class="eq-ex">${esc(startName(ex))}</span>
             </div>`).join("")}

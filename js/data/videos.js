@@ -69,6 +69,24 @@ const VIDEOS = {
   "Sliding Leg Curls":"cWSsWpuxmYM",                      // Towel Hamstring Curls
   "Single-leg Sliding Leg Curl Negatives":"SMFU0g0ml_0",  // Eccentric Only Single Leg Hamstring Curl with Slider
   "Single-leg Sliding Leg Curls":"OI6DZ4CERyU",           // Single Leg Hamstring Curl With Slider
+  // sides + lower back — oEmbed-checked 2026-12-31
+  "Knee Side Plank":"lPNSAx6AwJA",
+  "Side Plank":"44ND4bOB-T0",
+  "Side Plank Thread-the-Needle":"TfLt8orAiiQ",
+  "Feet-Elevated Side Plank":"wx5gsU7s3bU",
+  "Star Side Plank":"DyEBBcz0EYI",                         // Side Plank w/ Leg Raise
+  "Bird Dogs":"LaLKNS7mxrk",
+  "Bird Dogs (5s holds)":"LaLKNS7mxrk",
+  "Alternating Supermans":"MJ8zx3vHXwA",
+  "Supermans":"JU0BKGxdL40",
+  "Supermans (3s holds)":"W8vlZfmxOpM",
+  // stretch routine — oEmbed-checked 2026-12-31
+  "Cat-Cow":"LIVJZZyZ2qM",
+  "Open Books":"rDviWORCWEw",
+  "Kneeling Hip Flexor Stretch":"MVNiNwU9sbg",
+  "Child's Pose Side Reach":"YTAwpiX2Dsg",
+  "Easy Hang":"jBZCzK9zlxk",
+  "Standing Side Bend":"Vko-SJok-fk",
   // equipment-generator variations — oEmbed-checked 2026-10-01 (exists, embeddable, title matches)
   "Ring Pull-up Negatives (5s down)":"Qsg6EP4Va4I",
   "Band-Assisted Ring Pull-ups":"4yE-XGDWJPg",
